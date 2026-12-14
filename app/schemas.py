@@ -1,4 +1,6 @@
-from pydantic import BaseModel, ConfigDict, Field
+from datetime import date
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 class PropertyCreate(BaseModel):
@@ -9,3 +11,23 @@ class PropertyCreate(BaseModel):
 class Property(PropertyCreate):
     id: int
     model_config = ConfigDict(from_attributes=True)
+
+
+
+class ReservationCreate(BaseModel):
+    property_id: int
+    guest_name: str = Field(min_length=1, max_length=120)
+    check_in: date
+    check_out: date
+
+    @model_validator(mode="after")
+    def check_dates(self):
+        if self.check_out <= self.check_in:
+            raise ValueError("check_out must be after check_in")
+        return self
+
+
+class Reservation(ReservationCreate):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    status: str
