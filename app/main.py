@@ -7,6 +7,8 @@ from sqlalchemy.exc import IntegrityError
 from .db import get_session
 from .schemas import PropertyCreate, Property, ReservationCreate, Reservation
 from .models import PropertyModel, ReservationModel
+from . import auth
+
 
 app = FastAPI(title="STR Platform")
 GREETINGS = {"en": "Hello", "ar": "مرحبا"}
@@ -78,3 +80,5 @@ async def cancel_reservation(reservation_id: int, session:AsyncSession = Depends
     await session.commit()
     await session.refresh(res)
     return res
+
+app.include_router(auth.router)

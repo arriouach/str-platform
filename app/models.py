@@ -42,3 +42,24 @@ class ReservationModel(Base):
             name="no_overlap",
         ), 
     )
+
+
+class TenantModel(Base):
+    __tablename__ = "tenant"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(120))
+    created_at: Mapped[datetime] = mapped_column(
+            DateTime(timezone=True),
+            server_default= func.now()
+          )
+
+class UserModel(Base):
+    __tablename__ = "user"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    tenant_id: Mapped[int] = mapped_column(ForeignKey("tenant.id"))
+    email: Mapped[str] = mapped_column(String(255), unique=True, index=True)
+    password_hash: Mapped[str] = mapped_column(String(255))
+    role: Mapped[str] = mapped_column(String(20), server_default="manager")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

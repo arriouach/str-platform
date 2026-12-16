@@ -1,6 +1,6 @@
 from datetime import date
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator, EmailStr
 
 
 class PropertyCreate(BaseModel):
@@ -31,3 +31,19 @@ class Reservation(ReservationCreate):
     model_config = ConfigDict(from_attributes=True)
     id: int
     status: str
+
+class RegisterIn(BaseModel):
+    company_name: str = Field(min_length=1, max_length=120)
+    email: EmailStr
+    password: str = Field(min_length=8, max_length=128)
+
+class UserOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    tenant_id: int
+    email: EmailStr
+    role: str
+
+class Token(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
